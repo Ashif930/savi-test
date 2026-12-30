@@ -1,0 +1,37 @@
+name: Temporary server and database test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['_test/**', '.github/workflows/integration.yml']
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare disposable local PostgreSQL database
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createuser "$(whoami)"
+          sudo -u postgres createdb -O "$(whoami)" demo
+      - name: Stage two server releases
+        working-directory: _test
+        run: |
+          npm install --no-audit --no-fund --ignore-scripts pg@8.16.3
+          mkdir v1 v2
+          cp server.cjs v1/
+          sed "s/version:process.env.RELEASE/version:process.env.RELEASE,updated:true/" server.cjs > v2/server.cjs
+      - name: Check login, data persistence, release and rollback
+        working-directory: _test
+        env:
+          PGHOST: /var/run/postgresql
+          PGDATABASE: demo
+        run: |
+          export PGUSER="$(whoami)"
+          export FIXTURE_PASSWORD="$(openssl rand -hex 32)"
+          node check.cjs
