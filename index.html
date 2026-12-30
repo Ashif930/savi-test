@@ -4,8 +4,8 @@
 <style>
 *{box-sizing:border-box}body{background:#eff3f6;color:#112e3d;font:16px system-ui;margin:0}main{max-width:780px;margin:8vh auto;padding:22px}header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{font-weight:700}small,footer{font-size:13px;color:#526877}article{background:white;border-radius:20px;padding:clamp(20px,5vw,40px);margin:24px 0;box-shadow:0 12px 45px #1632470a}h1{font-size:24px;margin:0}select{padding:10px;border:1px solid #cbdae0;background:white;border-radius:9px;color:inherit;font:inherit}aside{background:#10384a;color:white;padding:26px;margin:28px 0;border-radius:14px}strong{display:block;font-size:clamp(25px,6vw,44px);margin-top:6px;letter-spacing:-1px}p{margin:24px 0 8px}div{background:#edf2f5;border-radius:6px;overflow:hidden}i{display:block;height:12px;background:#12866f}#out{background:#dd854b}b{font-variant-numeric:tabular-nums}
 </style>
-<main><header>Finance demo <small>Release 1.1</small></header>
-<article><section><h1>Cash overview</h1><select aria-label="Month" id="month"><option>December</option><option>November</option><option>October</option></select></section>
+<main><header>Finance demo <small>Release 1.0</small></header>
+<article><section><h1>Cash overview</h1><select aria-label="Month" id="month"><option>December</option><option>November</option></select></section>
 <aside>Net cash flow · LKR<strong aria-live="polite" id="net"></strong></aside>
 <section><span>Receipts</span><b id="a"></b></section><div style="margin:10px 0 26px"><i id="in"></i></div>
 <section><span>Payments</span><b id="b"></b></section><div style="margin-top:10px"><i id="out"></i></div>
@@ -13,7 +13,7 @@
 <script>
 const el=id=>document.getElementById(id);
 function render(){
-const [a,b]=[[1250000,825000],[980000,730000],[780000,845000]][el('month').selectedIndex];
+const [a,b]=[[1250000,825000],[980000,730000]][el('month').selectedIndex];
 for(const [k,v] of Object.entries({a,b,net:a-b}))el(k).textContent=v.toLocaleString('en-US',{minimumFractionDigits:2});
 el('in').style.width=a/15000+'%';el('out').style.width=b/15000+'%';
 }
